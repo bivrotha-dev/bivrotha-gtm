@@ -7,4 +7,4 @@ Create the generic source with this mapping: `event_name=$.evt`, `subject=$.user
 `email=$.user.mail`, `event_id=$.id`, `occurred_at=$.ts`, `attr.props=$.props`.
 
 The GTM sandbox cannot compute HMAC, so the tag sends the secret in `X-Bivrotha-Secret`
-(TLS only); `Generic.Verify` accepts it as an alternative to `X-Signature`.
+(TLS only); `Generic.Verify` accepts it as an alternative to `X-Signature` (HMAC over `X-Timestamp.body`).
