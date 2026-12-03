@@ -53,6 +53,6 @@ sendHttpRequest(data.endpoint, {
 ___SERVER_PERMISSIONS___
 
 [
-  {"instance": {"key": {"publicId": "read_event_data", "versionId": "1"}, "param": [{"key": "eventDataAccess", "value": {"type": 1, "string": "any"}}]}, "clientAnnotations": {"isEditedByUser": true}},
-  {"instance": {"key": {"publicId": "send_http", "versionId": "1"}, "param": [{"key": "allowedUrls", "value": {"type": 1, "string": "any"}}]}, "clientAnnotations": {"isEditedByUser": true}}
+  {"instance": {"key": {"publicId": "read_event_data", "versionId": "1"}, "param": [{"key": "eventDataAccess", "value": {"type": 1, "string": "any"}}]}, "clientAnnotations": {"isEditedByUser": true}, "isRequired": true},
+  {"instance": {"key": {"publicId": "send_http", "versionId": "1"}, "param": [{"key": "allowedUrls", "value": {"type": 1, "string": "any"}}]}, "clientAnnotations": {"isEditedByUser": true}, "isRequired": true}
 ]

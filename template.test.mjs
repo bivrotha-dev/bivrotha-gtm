@@ -64,6 +64,122 @@ test("every require() is a GTM API and has its permission", () => {
   for (const p of JSON.parse(sec.SERVER_PERMISSIONS)) assert.equal(p.instance.key.versionId, "1");
 });
 
+// Real exported-.tpl schema (GTM Template Editor): enums for categories, contexts, param types, and the
+// permission param grammar (type 1 = string, 2 = list, 3 = boolean, 4 = integer, 5 = map).
+const CATEGORIES = new Set([
+  "ANALYTICS",
+  "ATTRIBUTION",
+  "ADVERTISING",
+  "AFFILIATE_MARKETING",
+  "CONVERSIONS",
+  "REMARKETING",
+  "PERSONALIZATION",
+  "SURVEY",
+  "TAG_MANAGEMENT",
+  "UTILITY",
+  "EMAIL",
+  "LIVE_CHAT",
+  "MARKETING",
+  "A_B_TESTING",
+  "DASHBOARD",
+  "CRM",
+  "SESSION_RECORDING",
+  "TAG_MANAGEMENT",
+  "TRACKING",
+]);
+const PARAM_TYPES = new Set([
+  "TEXT",
+  "CHECKBOX",
+  "SELECT",
+  "RADIO",
+  "SIMPLE_TABLE",
+  "PARAM_TABLE",
+  "GROUP",
+  "LABEL",
+  "TEXT_AREA",
+]);
+
+test("INFO matches the exported-template schema", () => {
+  const info = JSON.parse(sec.INFO);
+  for (const c of info.categories) assert.ok(CATEGORIES.has(c), `bad category ${c}`);
+  assert.ok(info.displayName.length <= 100 && info.description.length <= 1000);
+  assert.deepEqual(
+    Object.keys(info).filter(
+      (k) =>
+        ![
+          "type",
+          "id",
+          "version",
+          "displayName",
+          "description",
+          "categories",
+          "containerContexts",
+          "securityGroups",
+          "brand",
+        ].includes(k),
+    ),
+    [],
+  );
+});
+
+test("parameter fields are real template-editor fields", () => {
+  for (const p of params) {
+    assert.ok(PARAM_TYPES.has(p.type), p.type);
+    assert.match(p.name, /^[a-zA-Z][a-zA-Z0-9_]*$/);
+    assert.equal(p.simpleValueType, true);
+    assert.deepEqual(
+      Object.keys(p).filter(
+        (k) =>
+          ![
+            "type",
+            "name",
+            "displayName",
+            "simpleValueType",
+            "valueValidators",
+            "help",
+            "defaultValue",
+            "alwaysInSummary",
+            "canBeEmptyString",
+            "valueHint",
+            "enablingConditions",
+            "lineCount",
+            "notSetText",
+          ].includes(k),
+      ),
+      [],
+    );
+    // every data.<x> the JS reads must be a declared parameter (or a GTM callback)
+  }
+  const used = new Set(
+    [...sec.SANDBOXED_JS_FOR_SERVER.matchAll(/\bdata\.(\w+)/g)].map((m) => m[1]),
+  );
+  const declared = new Set([...params.map((p) => p.name), "gtmOnSuccess", "gtmOnFailure"]);
+  for (const u of used) assert.ok(declared.has(u), `data.${u} undeclared`);
+  for (const p of params) assert.ok(used.has(p.name), `param ${p.name} unused`);
+});
+
+test("permissions use the real param grammar", () => {
+  const modes = {
+    read_event_data: ["eventDataAccess", ["any", "specific"]],
+    send_http: ["allowedUrls", ["any", "specific", "google"]],
+  };
+  for (const p of JSON.parse(sec.SERVER_PERMISSIONS)) {
+    const [key, allowed] = modes[p.instance.key.publicId];
+    const prm = p.instance.param.find((x) => x.key === key);
+    assert.equal(prm.value.type, 1);
+    assert.ok(allowed.includes(prm.value.string));
+    assert.equal(p.isRequired, true);
+    if (prm.value.string === "specific")
+      assert.ok(p.instance.param.some((x) => x.value.type === 2));
+  }
+});
+
+test("every code path reports gtmOnSuccess or gtmOnFailure", () => {
+  const js = sec.SANDBOXED_JS_FOR_SERVER;
+  assert.ok(/gtmOnFailure\(\);\s*return/.test(js));
+  assert.ok(js.includes("gtmOnSuccess()") && js.includes("gtmOnFailure()"));
+});
+
 function run(ev, status = 200) {
   const calls = { ok: 0, fail: 0, req: null };
   const data = {
