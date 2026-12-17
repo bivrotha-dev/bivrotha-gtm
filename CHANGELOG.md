@@ -5,4 +5,5 @@ All notable changes to this SDK. Format: [Keep a Changelog](https://keepachangel
 ## [Unreleased]
 
 ### Added
+
 - Server-container tag that forwards events to the generic inbound connector.
