@@ -23,7 +23,7 @@ The GTM sandbox cannot compute HMAC, so the tag sends the secret in `X-Bivrotha-
 
 ## Status
 
-The connector endpoint is not routed on the public edge yet ([K16](https://bivrotha.com/docs/known-issues#k16)).
+Events arrive through the generic connector at `POST https://edge.bivrotha.com/v1/connectors/generic`.
 
 ## Documentation
 
