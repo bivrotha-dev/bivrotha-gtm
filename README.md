@@ -36,4 +36,4 @@ Events arrive through the generic connector at `POST https://edge.bivrotha.com/v
 
 Apache-2.0.
 
-This repository is a read-only mirror of the package in the Bivrotha monorepo. Open issues here; changes land upstream and sync automatically.
+This repository is a read-only mirror of the package in the Bivrotha monorepo. Open issues [here](https://github.com/bivrotha-dev/bivrotha-gtm/issues/new?template=sdk.yml); changes land upstream and sync automatically.
