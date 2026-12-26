@@ -1,5 +1,7 @@
 # Bivrotha GTM server-side tag
 
+> **Status: maintained, not developed.** It keeps working and gets fixes; no new features are planned.
+
 A Google Tag Manager server-container tag that forwards events to Bivrotha's generic inbound connector.
 
 ## Install
